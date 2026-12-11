@@ -14,6 +14,11 @@ LINE = (
     "while the reset link expires in 30 seconds. [Log in] [Weep]"
 )
 
+# The sealed gate accepts 1 to 199 characters. Fail loudly here rather
+# than shipping a line the gate would refuse.
+if not 1 <= len(LINE) <= 199:
+    raise ValueError(f"entry line is {len(LINE)} characters, must be 1-199")
+
 
 def main() -> None:
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
