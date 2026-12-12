@@ -1,29 +1,33 @@
-"""Write the one-line expired-session notice for the make.fun bounty.
+"""One-line entry: the session-expired notice, honest edition.
 
-Deterministic, standard library only: no network, no files read, no clock.
-Writes exactly one line of 191 characters to <output>/entry.txt with no
-trailing newline.
+The entry line is 151 characters long.
 """
 
 import os
 from pathlib import Path
 
 LINE = (
-    "Your session has expired. Please log in again to save the report "
-    "you finished, using the password you changed yesterday and forgot, "
-    "while the reset link expires in 30 seconds. [Log in] [Weep]"
+    "Session terminated for your protection: 847 seconds without input "
+    "suggested either a hijacker, or a person thinking, and we cannot "
+    "risk the second one."
 )
 
-# The sealed gate accepts 1 to 199 characters. Fail loudly here rather
-# than shipping a line the gate would refuse.
-if not 1 <= len(LINE) <= 199:
-    raise ValueError(f"entry line is {len(LINE)} characters, must be 1-199")
+
+MAX_CHARS = 199
+
+
+def validate(line: str) -> None:
+    if not 1 <= len(line) <= MAX_CHARS:
+        raise ValueError(
+            f"entry line must be 1 to {MAX_CHARS} characters, got {len(line)}"
+        )
 
 
 def main() -> None:
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(LINE, encoding="utf-8")
+    validate(LINE)
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "entry.txt").write_text(LINE, encoding="utf-8")
 
 
 if __name__ == "__main__":
